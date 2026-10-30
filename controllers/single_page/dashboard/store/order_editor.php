@@ -2,6 +2,7 @@
 namespace Concrete\Package\CommunityStoreOrderEditor\Controller\SinglePage\Dashboard\Store;
 
 use CommunityStoreOrderEditor\Service\BulkOrders;
+use CommunityStoreOrderEditor\Service\FulfilmentStatus;
 use CommunityStoreOrderEditor\Service\OrderEditor as Editor;
 use Concrete\Core\Error\UserMessageException;
 use Concrete\Core\Form\Service\Widget\DateTime as DateTimeWidget;
@@ -291,6 +292,43 @@ class OrderEditor extends DashboardPageController
         return $this->buildRedirect($this->action('') . '?' . http_build_query(['batch' => preg_replace('/[^A-Za-z0-9_.\-]/', '', $batchId)]));
     }
 
+    // ---- fulfilment status after payment, per product type
+
+    public function fulfilment()
+    {
+        $fulfilment = $this->fulfilmentService();
+        $this->set('productTypes', $fulfilment->getProductTypes());
+        $this->set('rules', $fulfilment->getRules());
+        $this->set('noType', FulfilmentStatus::NO_TYPE);
+        $this->set('statuses', OrderStatus::getList());
+        $this->set('startingStatus', OrderStatus::getStartingStatus());
+        $this->set('pendingCount', count($fulfilment->pendingOrderIDs()));
+        $this->set('token', $this->app->make('token'));
+        $this->set('tokenName', self::TOKEN);
+        $this->set('pageTitle', t('Fulfilment after payment'));
+        $this->render('/dashboard/store/order_editor/fulfilment');
+    }
+
+    public function fulfilment_save()
+    {
+        if ($this->validToken()) {
+            $this->fulfilmentService()->saveRules((array) $this->request->request->get('rules', []));
+            $this->flash('success', t('Fulfilment rules saved.'));
+        }
+
+        return $this->buildRedirect($this->action('fulfilment'));
+    }
+
+    public function fulfilment_apply()
+    {
+        if ($this->validToken()) {
+            $done = $this->fulfilmentService()->applyToExisting();
+            $this->flash('success', t2('%d order moved on.', '%d orders moved on.', $done));
+        }
+
+        return $this->buildRedirect($this->action('fulfilment'));
+    }
+
     public function delete($oID = null)
     {
         $order = $this->requirePost($oID);
@@ -400,6 +438,11 @@ class OrderEditor extends DashboardPageController
     protected function bulkService(): BulkOrders
     {
         return $this->app->make(BulkOrders::class);
+    }
+
+    protected function fulfilmentService(): FulfilmentStatus
+    {
+        return $this->app->make(FulfilmentStatus::class);
     }
 
     protected function customerName(int $uID): string

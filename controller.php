@@ -1,6 +1,7 @@
 <?php
 namespace Concrete\Package\CommunityStoreOrderEditor;
 
+use CommunityStoreOrderEditor\Service\FulfilmentStatus;
 use Concrete\Core\Application\UserInterface\Dashboard\Navigation\NavigationCache;
 use Concrete\Core\Database\EntityManager\Provider\ProviderAggregateInterface;
 use Concrete\Core\Database\EntityManager\Provider\StandardPackageProvider;
@@ -11,13 +12,14 @@ use Concrete\Core\Page\Single as SinglePage;
 /**
  * Order editor for Community Store: a dashboard page to create orders by hand and to change every part of an
  * existing order (customer, dates, items, totals, payment state, status, notes, contact details). It sits next
- * to the store's own Orders page and does not alter it.
+ * to the store's own Orders page and does not alter it. Also moves paid orders on to the fulfilment status their
+ * product types name (FulfilmentStatus).
  */
 class Controller extends Package implements ProviderAggregateInterface
 {
     protected $pkgHandle = 'community_store_order_editor';
     protected $appVersionRequired = '9.0';
-    protected $pkgVersion = '1.1.0';
+    protected $pkgVersion = '1.2.0';
     protected $pkgAutoloaderRegistries = [
         'src/Entity' => '\CommunityStoreOrderEditor\Entity',
         'src/Service' => '\CommunityStoreOrderEditor\Service',
@@ -38,6 +40,21 @@ class Controller extends Package implements ProviderAggregateInterface
         return new StandardPackageProvider($this->app, $this, [
             'src/Entity' => 'CommunityStoreOrderEditor\Entity',
         ]);
+    }
+
+    public function on_start()
+    {
+        $this->app->make('director')->addListener('on_community_store_payment_complete', function ($event) {
+            // never break the payment flow over a status
+            try {
+                $order = $event->getOrder();
+                if ($order) {
+                    $this->app->make(FulfilmentStatus::class)->apply($order);
+                }
+            } catch (\Throwable $e) {
+                $this->app->make('log')->warning('Community Store Order Editor: fulfilment status after payment failed: ' . $e->getMessage());
+            }
+        });
     }
 
     public function install()

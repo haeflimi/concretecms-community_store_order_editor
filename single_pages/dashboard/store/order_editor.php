@@ -22,6 +22,7 @@ $paymentState = function ($order) {
 };
 ?>
 <div class="ccm-dashboard-header-buttons">
+    <a href="<?= Url::to('/dashboard/store/order_editor/fulfilment') ?>" class="btn btn-secondary"><?= t('Fulfilment after payment') ?></a>
     <a href="<?= Url::to('/dashboard/store/order_editor/bulk') ?>" class="btn btn-secondary"><?= t('Bulk-create orders') ?></a>
     <a href="<?= Url::to('/dashboard/store/order_editor/add') ?>" class="btn btn-primary"><?= t('New order') ?></a>
 </div>

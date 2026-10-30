@@ -26,7 +26,34 @@ flags; this package adds **Dashboard › Store › Order Editor** (next to Order
   error creates every user's order once. The order list can be filtered by batch and shows the batch on each
   order; past batches are listed on the bulk page.
 
+- **Fulfilment after payment** (Dashboard › Store › Order Editor › Fulfilment after payment): every product type
+  can name the order status its items reach once the order is paid (e.g. *Delivered* for tickets and fees), or
+  keep manual fulfilment (e.g. meals that are handed out). One more rule covers items without a product type
+  (untyped or deleted products, free-text lines). When an order is paid (`on_community_store_payment_complete`)
+  and still has the store's starting status, it moves on only if every item has such a status; mixed orders get
+  the least advanced one (status sort order), orders with a manually fulfilled item stay. Cancelled and refunded
+  orders are left alone, so are orders whose status was already changed (Quick POS, event tabs). A button applies
+  the rules once to the existing paid orders that still have the starting status. Rules live in the config key
+  `community_store_order_editor.fulfilment.after_payment` (product type ID, 0 = no type → status handle).
+
 Every change is a token-protected POST. Nothing is sent to the customer by the editor itself; marking an order
 paid runs the store's post-payment steps exactly as the store's Orders page does.
 
 API: `CommunityStoreOrderEditor\Service\OrderEditor`.
+
+## Upstream candidate (TODO)
+
+The fulfilment-after-payment feature is meant to be offered to
+[Community Store](https://github.com/concretecms-community-store/community_store) as a pull request.
+`CommunityStoreOrderEditor\Service\FulfilmentStatus` does not depend on the editor; in the store it would become:
+
+- a nullable column on `ProductType` (e.g. `ptPaidStatus`, an order status handle) edited on the product type
+  form, plus a store setting for items without a type, instead of our config key;
+- `apply()` called at the end of `Order::completePayment()` instead of the event listener;
+- the "apply to existing orders" button on the store's order status settings.
+
+Separate upstream bug found on the way (worth its own PR): `OrderStatusHistory::getForOrder()` sorts by `oshDate`
+only. A second status change within the same second (order created and paid in one request) is then not seen as
+the current one, and `updateOrderStatusHistory()` → `Order::updateStatus()` keeps writing identical rows until the
+clock moves on (~80 rows in a test). Fix: `ORDER BY oshDate DESC, oshID DESC`. `FulfilmentStatus::recordStatus()`
+works around it by dating its entry at least one second after the previous one.

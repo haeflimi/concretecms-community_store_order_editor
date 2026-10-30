@@ -299,20 +299,21 @@ class OrderEditor extends DashboardPageController
         $fulfilment = $this->fulfilmentService();
         $this->set('productTypes', $fulfilment->getProductTypes());
         $this->set('rules', $fulfilment->getRules());
+        $this->set('onPlacement', $fulfilment->getOnPlacement());
         $this->set('noType', FulfilmentStatus::NO_TYPE);
         $this->set('statuses', OrderStatus::getList());
         $this->set('startingStatus', OrderStatus::getStartingStatus());
         $this->set('pendingCount', count($fulfilment->pendingOrderIDs()));
         $this->set('token', $this->app->make('token'));
         $this->set('tokenName', self::TOKEN);
-        $this->set('pageTitle', t('Fulfilment after payment'));
+        $this->set('pageTitle', t('Automatic fulfilment status'));
         $this->render('/dashboard/store/order_editor/fulfilment');
     }
 
     public function fulfilment_save()
     {
         if ($this->validToken()) {
-            $this->fulfilmentService()->saveRules((array) $this->request->request->get('rules', []));
+            $this->fulfilmentService()->saveRules((array) $this->request->request->get('rules', []), (array) $this->request->request->get('onPlacement', []));
             $this->flash('success', t('Fulfilment rules saved.'));
         }
 

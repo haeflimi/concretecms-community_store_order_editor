@@ -44,17 +44,20 @@ class Controller extends Package implements ProviderAggregateInterface
 
     public function on_start()
     {
-        $this->app->make('director')->addListener('on_community_store_payment_complete', function ($event) {
-            // never break the payment flow over a status
+        // order placed (items are in by then) and order paid; never break the checkout over a status
+        $apply = function ($event) {
             try {
                 $order = $event->getOrder();
                 if ($order) {
                     $this->app->make(FulfilmentStatus::class)->apply($order);
                 }
             } catch (\Throwable $e) {
-                $this->app->make('log')->warning('Community Store Order Editor: fulfilment status after payment failed: ' . $e->getMessage());
+                $this->app->make('log')->warning('Community Store Order Editor: automatic fulfilment status failed: ' . $e->getMessage());
             }
-        });
+        };
+        $director = $this->app->make('director');
+        $director->addListener('on_community_store_order_created', $apply);
+        $director->addListener('on_community_store_payment_complete', $apply);
     }
 
     public function install()

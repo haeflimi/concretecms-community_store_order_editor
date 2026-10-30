@@ -28,11 +28,15 @@ class BulkOrders
     /** @var UserInfoRepository */
     protected $users;
 
-    public function __construct(EntityManagerInterface $em, OrderEditor $editor, UserInfoRepository $users)
+    /** @var FulfilmentStatus */
+    protected $fulfilment;
+
+    public function __construct(EntityManagerInterface $em, OrderEditor $editor, UserInfoRepository $users, FulfilmentStatus $fulfilment)
     {
         $this->em = $em;
         $this->editor = $editor;
         $this->users = $users;
+        $this->fulfilment = $fulfilment;
     }
 
     /**
@@ -147,6 +151,9 @@ class BulkOrders
             $order = Order::getByID((int) $order->getOrderID()) ?: $order;
             if (!empty($spec['markPaid'])) {
                 $this->editor->markPaid($order, $byUID, $batchId);
+            } else {
+                // the store's order_created event never fires here: rules "on placement" (fees) are applied directly
+                $this->fulfilment->apply($order);
             }
             $this->em->persist(new BulkOrder($batchId, $label, $uID, (int) $order->getOrderID(), $byUID));
             $this->em->flush();

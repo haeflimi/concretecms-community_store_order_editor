@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: community_store_order_editor\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 22:02+0200\n"
+"POT-Creation-Date: 2026-10-30 22:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,61 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Automatic fulfilment status"
+msgstr "Automatischer Bestellstatus"
+
+msgid ""
+"With \"already when ordered\" the status is set as soon as the order is "
+"placed, paid or not, e.g. for fees and debts: nothing to hand out, the "
+"payment state is shown on its own."
+msgstr ""
+"Mit «schon bei Bestellung» wird der Status gesetzt, sobald die Bestellung "
+"eingeht, bezahlt oder nicht, z. B. für Beiträge und Schulden: Es gibt nichts "
+"auszuhändigen, der Zahlungsstand wird separat angezeigt."
+
+msgid ""
+"An order that still has the starting status moves on only when every item "
+"has such a status; mixed orders take the least advanced one. Orders with an "
+"item that needs manual fulfilment stay where they are, so the starting "
+"status remains a to-do list."
+msgstr ""
+"Eine Bestellung mit Anfangsstatus wird nur weitergesetzt, wenn jede Position "
+"einen solchen Status hat; gemischte Bestellungen erhalten den am wenigsten "
+"fortgeschrittenen. Bestellungen mit einer Position, die manuell abgewickelt "
+"wird, bleiben, wo sie sind – so bleibt der Anfangsstatus eine To-do-Liste."
+
+msgid "Rules"
+msgstr "Regeln"
+
+msgid "Already when ordered"
+msgstr "Schon bei Bestellung"
+
+msgid ""
+"%d order still has the starting status and would move on with the saved "
+"rules."
+msgid_plural ""
+"%d orders still have the starting status and would move on with the saved "
+"rules."
+msgstr[0] ""
+"%d Bestellung hat noch den Anfangsstatus und würde mit den gespeicherten "
+"Regeln weitergesetzt."
+msgstr[1] ""
+"%d Bestellungen haben noch den Anfangsstatus und würden mit den "
+"gespeicherten Regeln weitergesetzt."
+
+msgid ""
+"Unpaid orders count only where every item is set to \"already when "
+"ordered\"; the others move on as soon as they are paid."
+msgstr ""
+"Unbezahlte Bestellungen zählen nur, wenn jede Position auf «schon bei "
+"Bestellung» steht; die anderen werden weitergesetzt, sobald sie bezahlt sind."
+
+msgid ""
+"Set automatically when the order was placed: no item needs manual fulfilment."
+msgstr ""
+"Bei der Bestellung automatisch gesetzt: keine Position muss manuell "
+"abgewickelt werden."
 
 #: community_store_order_editor/controller.php:30
 msgid "Community Store Order Editor"
@@ -27,16 +82,16 @@ msgstr ""
 "Community-Store-Bestellungen im Dashboard erstellen und vollständig "
 "bearbeiten."
 
-#: community_store_order_editor/controller.php:64
+#: community_store_order_editor/controller.php:67
 msgid "This package requires that Community Store be installed."
 msgstr "Dieses Paket setzt voraus, dass Community Store installiert ist."
 
-#: community_store_order_editor/controller.php:103
+#: community_store_order_editor/controller.php:106
 #: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:62
 msgid "Order Editor"
 msgstr "Bestellungs-Editor"
 
-#: community_store_order_editor/controller.php:103
+#: community_store_order_editor/controller.php:106
 msgid "Create, bulk-create and edit orders"
 msgstr "Bestellungen erstellen, sammelweise erstellen und bearbeiten"
 
@@ -125,36 +180,31 @@ msgstr[1] "%d Bestellungen erstellt"
 msgid "%d users already had an order from this batch."
 msgstr "%d Benutzer hatten bereits eine Bestellung aus diesem Sammelauftrag."
 
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:308
-#: community_store_order_editor/single_pages/dashboard/store/order_editor.php:25
-msgid "Fulfilment after payment"
-msgstr "Bestellstatus nach Zahlung"
-
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:316
+#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:317
 msgid "Fulfilment rules saved."
 msgstr "Regeln für den Bestellstatus gespeichert."
 
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:326
+#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:327
 #, php-format
 msgid "%d order moved on."
 msgid_plural "%d orders moved on."
 msgstr[0] "%d Bestellung weitergesetzt."
 msgstr[1] "%d Bestellungen weitergesetzt."
 
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:340
+#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:341
 #, php-format
 msgid "Order #%s deleted."
 msgstr "Bestellung #%s gelöscht."
 
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:351
+#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:352
 msgid "disabled"
 msgstr "deaktiviert"
 
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:366
+#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:367
 msgid "inactive"
 msgstr "inaktiv"
 
-#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:406
+#: community_store_order_editor/controllers/single_page/dashboard/store/order_editor.php:407
 msgid "Unknown order."
 msgstr "Unbekannte Bestellung."
 
@@ -307,8 +357,8 @@ msgstr "Anz."
 #: community_store_order_editor/single_pages/dashboard/store/order_editor/edit.php:178
 #: community_store_order_editor/single_pages/dashboard/store/order_editor/edit.php:225
 #: community_store_order_editor/single_pages/dashboard/store/order_editor/edit.php:240
-#: community_store_order_editor/src/Service/BulkOrders.php:243
-#: community_store_order_editor/src/Service/BulkOrders.php:249
+#: community_store_order_editor/src/Service/BulkOrders.php:250
+#: community_store_order_editor/src/Service/BulkOrders.php:256
 #: community_store_order_editor/src/Service/OrderEditor.php:242
 msgid "Price"
 msgstr "Preis"
@@ -778,67 +828,36 @@ msgstr ""
 "seine Positionen nach der Zahlung erreichen, z. B. «Ausgeliefert» für "
 "Tickets, die nicht ausgehändigt werden müssen."
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:14
-msgid ""
-"A paid order that still has the starting status moves on only when every "
-"item has such a status; mixed orders take the least advanced one. Orders "
-"with an item that needs manual fulfilment stay where they are."
-msgstr ""
-"Eine bezahlte Bestellung mit Anfangsstatus wird nur weitergesetzt, wenn jede "
-"Position einen solchen Status hat; gemischte Bestellungen erhalten den am "
-"wenigsten fortgeschrittenen. Bestellungen mit einer Position, die manuell "
-"abgewickelt wird, bleiben, wo sie sind."
-
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:20
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:23
-msgid "Status after payment"
-msgstr "Status nach Zahlung"
-
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:23
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:24
 msgid "Product type"
 msgstr "Produkttyp"
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:34
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:24
+msgid "Status after payment"
+msgstr "Status nach Zahlung"
+
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:36
 msgid "Without product type"
 msgstr "Ohne Produkttyp"
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:35
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:37
 msgid "Products without a type, deleted products and free-text lines"
 msgstr "Produkte ohne Typ, gelöschte Produkte und Freitext-Positionen"
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:42
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:45
 msgid "Save"
 msgstr "Speichern"
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:48
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:51
 msgid "Existing orders"
 msgstr "Bestehende Bestellungen"
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:51
-#, php-format
-msgid ""
-"%d paid order still has the starting status and would move on with the saved "
-"rules."
-msgid_plural ""
-"%d paid orders still have the starting status and would move on with the "
-"saved rules."
-msgstr[0] ""
-"%d bezahlte Bestellung hat noch den Anfangsstatus und würde mit den "
-"gespeicherten Regeln weitergesetzt."
-msgstr[1] ""
-"%d bezahlte Bestellungen haben noch den Anfangsstatus und würden mit den "
-"gespeicherten Regeln weitergesetzt."
-
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:52
-msgid "Unpaid orders move on as soon as they are paid."
-msgstr "Unbezahlte Bestellungen werden weitergesetzt, sobald sie bezahlt sind."
-
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:54
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:57
 #, php-format
 msgid "Move %d orders on now?"
 msgstr "%d Bestellungen jetzt weitersetzen?"
 
-#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:56
+#: community_store_order_editor/single_pages/dashboard/store/order_editor/fulfilment.php:59
 msgid "Apply to existing orders"
 msgstr "Auf bestehende Bestellungen anwenden"
 
@@ -897,50 +916,50 @@ msgstr "Bearbeiten"
 msgid "No orders match."
 msgstr "Keine passenden Bestellungen."
 
-#: community_store_order_editor/src/Service/BulkOrders.php:53
-#: community_store_order_editor/src/Service/BulkOrders.php:55
+#: community_store_order_editor/src/Service/BulkOrders.php:57
+#: community_store_order_editor/src/Service/BulkOrders.php:59
 #, php-format
 msgid "%d user"
 msgid_plural "%d users"
 msgstr[0] "%d Benutzer"
 msgstr[1] "%d Benutzer"
 
-#: community_store_order_editor/src/Service/BulkOrders.php:55
+#: community_store_order_editor/src/Service/BulkOrders.php:59
 msgid "All active users"
 msgstr "Alle aktiven Benutzer"
 
-#: community_store_order_editor/src/Service/BulkOrders.php:96
+#: community_store_order_editor/src/Service/BulkOrders.php:100
 msgid "Missing batch id, please reload the page."
 msgstr "Sammel-ID fehlt, bitte lade die Seite neu."
 
-#: community_store_order_editor/src/Service/BulkOrders.php:100
+#: community_store_order_editor/src/Service/BulkOrders.php:104
 msgid "Please select a group."
 msgstr "Bitte wähle eine Gruppe."
 
-#: community_store_order_editor/src/Service/BulkOrders.php:104
+#: community_store_order_editor/src/Service/BulkOrders.php:108
 msgid "Add at least one item."
 msgstr "Füge mindestens eine Position hinzu."
 
-#: community_store_order_editor/src/Service/BulkOrders.php:108
+#: community_store_order_editor/src/Service/BulkOrders.php:112
 msgid "A label for the batch is required."
 msgstr "Eine Bezeichnung für den Sammelauftrag ist erforderlich."
 
-#: community_store_order_editor/src/Service/BulkOrders.php:112
+#: community_store_order_editor/src/Service/BulkOrders.php:116
 msgid "The selection has no active users."
 msgstr "Die Auswahl enthält keine aktiven Benutzer."
 
-#: community_store_order_editor/src/Service/BulkOrders.php:233
+#: community_store_order_editor/src/Service/BulkOrders.php:240
 #: community_store_order_editor/src/Service/OrderEditor.php:239
 msgid "Quantity"
 msgstr "Menge"
 
-#: community_store_order_editor/src/Service/BulkOrders.php:269
+#: community_store_order_editor/src/Service/BulkOrders.php:276
 #: community_store_order_editor/src/Service/OrderEditor.php:449
 #, php-format
 msgid "%s must be a number."
 msgstr "%s muss eine Zahl sein."
 
-#: community_store_order_editor/src/Service/FulfilmentStatus.php:130
+#: community_store_order_editor/src/Service/FulfilmentStatus.php:147
 msgid "Set automatically after payment: no item needs manual fulfilment."
 msgstr ""
 "Nach der Zahlung automatisch gesetzt: keine Position muss manuell "

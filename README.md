@@ -26,15 +26,18 @@ flags; this package adds **Dashboard › Store › Order Editor** (next to Order
   error creates every user's order once. The order list can be filtered by batch and shows the batch on each
   order; past batches are listed on the bulk page.
 
-- **Fulfilment after payment** (Dashboard › Store › Order Editor › Fulfilment after payment): every product type
-  can name the order status its items reach once the order is paid (e.g. *Delivered* for tickets and fees), or
-  keep manual fulfilment (e.g. meals that are handed out). One more rule covers items without a product type
-  (untyped or deleted products, free-text lines). When an order is paid (`on_community_store_payment_complete`)
-  and still has the store's starting status, it moves on only if every item has such a status; mixed orders get
-  the least advanced one (status sort order), orders with a manually fulfilled item stay. Cancelled and refunded
-  orders are left alone, so are orders whose status was already changed (Quick POS, event tabs). A button applies
-  the rules once to the existing paid orders that still have the starting status. Rules live in the config key
-  `community_store_order_editor.fulfilment.after_payment` (product type ID, 0 = no type → status handle).
+- **Automatic fulfilment status** (Dashboard › Store › Order Editor › Automatic fulfilment status), so the store's
+  starting status can serve as the team's to-do list: every product type can name the order status its items reach
+  once the order is paid (e.g. *Delivered* for tickets), or keep manual fulfilment (e.g. meals that are handed out).
+  With "already when ordered" a type reaches its status as soon as the order is placed, paid or not (fees, debts:
+  nothing to hand out, the payment state is shown on its own). One more rule covers items without a product type
+  (untyped or deleted products, free-text lines). On `on_community_store_order_created` and
+  `on_community_store_payment_complete` (and after a bulk run without "mark paid"), an order that still has the
+  starting status moves on only if every item has a rule that applies; mixed orders get the least advanced status
+  (status sort order), orders with a manually fulfilled item stay. Cancelled and refunded orders are left alone, so
+  are orders whose status was already changed (Quick POS, event tabs). A button applies the rules once to the
+  existing orders. Config keys: `community_store_order_editor.fulfilment.after_payment` (product type ID, 0 = no
+  type → status handle) and `….fulfilment.on_placement` (type IDs).
 
 Every change is a token-protected POST. Nothing is sent to the customer by the editor itself; marking an order
 paid runs the store's post-payment steps exactly as the store's Orders page does.
@@ -43,13 +46,13 @@ API: `CommunityStoreOrderEditor\Service\OrderEditor`.
 
 ## Upstream candidate (TODO)
 
-The fulfilment-after-payment feature is meant to be offered to
+The automatic fulfilment status is meant to be offered to
 [Community Store](https://github.com/concretecms-community-store/community_store) as a pull request.
 `CommunityStoreOrderEditor\Service\FulfilmentStatus` does not depend on the editor; in the store it would become:
 
-- a nullable column on `ProductType` (e.g. `ptPaidStatus`, an order status handle) edited on the product type
-  form, plus a store setting for items without a type, instead of our config key;
-- `apply()` called at the end of `Order::completePayment()` instead of the event listener;
+- two columns on `ProductType` (e.g. `ptFulfilmentStatus`, an order status handle, and `ptFulfilmentOnPlacement`)
+  edited on the product type form, plus store settings for items without a type, instead of our config keys;
+- `apply()` called at the end of `Order::add()` and `Order::completePayment()` instead of the event listeners;
 - the "apply to existing orders" button on the store's order status settings.
 
 Separate upstream bug found on the way (worth its own PR): `OrderStatusHistory::getForOrder()` sorts by `oshDate`

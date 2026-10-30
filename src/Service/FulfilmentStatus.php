@@ -12,22 +12,26 @@ use Concrete\Package\CommunityStore\Src\CommunityStore\Product\ProductType\Produ
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Fulfilment status after payment, per product type.
+ * Automatic fulfilment status per product type.
  *
  * Community Store gives every order the starting status (e.g. "Awaiting Processing") and never moves it on by itself,
- * even when nothing in the order needs to be handed out or shipped. Here each product type can name the status its
- * items reach once they are paid (e.g. "Delivered" for tickets or fees); a type without one keeps the normal manual
- * fulfilment. When an order is paid and still has the starting status, it moves on only if every item has such a
- * status; it gets the least advanced of them (status sort order). Items without a product type (free-text lines,
- * deleted or untyped products) use the rule stored under key 0.
+ * even when nothing in the order needs to be handed out or shipped, so the starting status can't serve as a to-do
+ * list. Here each product type can name the status its items reach once they are paid (e.g. "Delivered" for
+ * tickets); a type without one keeps the normal manual fulfilment. A type can also reach that status already when
+ * the order is placed, paid or not (fees, debts: nothing to hand out, the payment state is tracked on its own).
+ * An order that still has the starting status moves on only if every item has a rule that applies (paid, or "on
+ * placement"); it gets the least advanced of the statuses (status sort order). Items without a product type
+ * (free-text lines, deleted or untyped products) use the rule stored under key 0.
  *
- * Meant as a candidate for Community Store itself: there the rules would be a column on ProductType plus a store
- * setting for items without a type, and apply() would run in Order::completePayment(). Nothing here depends on the
- * order editor, so the class can move upstream as is.
+ * Meant as a candidate for Community Store itself: there the rules would be columns on ProductType plus a store
+ * setting for items without a type, and apply() would run in Order::add() and Order::completePayment(). Nothing here
+ * depends on the order editor, so the class can move upstream as is.
  */
 class FulfilmentStatus
 {
     public const CONFIG_KEY = 'community_store_order_editor.fulfilment.after_payment';
+    /** product type IDs whose rule applies when the order is placed, paid or not */
+    public const CONFIG_KEY_ON_PLACEMENT = 'community_store_order_editor.fulfilment.on_placement';
     /** rule key for items without a product type */
     public const NO_TYPE = 0;
 
@@ -59,9 +63,18 @@ class FulfilmentStatus
     }
 
     /**
-     * @param array<int|string, string|null> $rules product type ID => status handle; empty = manual fulfilment
+     * @return int[] product type IDs (0 = no type) whose rule applies on placement already
      */
-    public function saveRules(array $rules): void
+    public function getOnPlacement(): array
+    {
+        return array_values(array_intersect(array_map('intval', (array) $this->config->get(self::CONFIG_KEY_ON_PLACEMENT, [])), array_keys($this->getRules())));
+    }
+
+    /**
+     * @param array<int|string, string|null> $rules product type ID => status handle; empty = manual fulfilment
+     * @param array<int|string> $onPlacement product type IDs whose rule applies on placement already
+     */
+    public function saveRules(array $rules, array $onPlacement = []): void
     {
         $statuses = OrderStatus::getList();
         $clean = [];
@@ -71,6 +84,7 @@ class FulfilmentStatus
             }
         }
         $this->config->save(self::CONFIG_KEY, $clean);
+        $this->config->save(self::CONFIG_KEY_ON_PLACEMENT, array_values(array_intersect(array_map('intval', $onPlacement), array_keys($clean))));
     }
 
     /**
@@ -82,18 +96,19 @@ class FulfilmentStatus
     }
 
     /**
-     * The status the order's items reach after payment, or null when at least one item needs manual fulfilment
-     * (or the order has no items).
+     * The status the order's items reach in its current payment state, or null when at least one item needs manual
+     * fulfilment or waits for the payment (or the order has no items).
      */
     public function statusFor(Order $order): ?string
     {
         $rules = $this->getRules();
+        $onPlacement = $order->getPaid() ? null : array_flip($this->getOnPlacement());
         $handles = [];
         foreach ($order->getOrderItems() as $item) {
             $product = $item->getProductObject();
             $type = $product ? $product->getType() : null;
             $key = $type ? (int) $type->getTypeID() : self::NO_TYPE;
-            if (!isset($rules[$key])) {
+            if (!isset($rules[$key]) || ($onPlacement !== null && !isset($onPlacement[$key]))) {
                 return null;
             }
             $handles[$rules[$key]] = true;
@@ -111,13 +126,14 @@ class FulfilmentStatus
     }
 
     /**
-     * Whether apply() would change the order: paid, not cancelled or refunded, still at the starting status, a rule for every item.
+     * Whether apply() would change the order: not cancelled or refunded, still at the starting status, a rule that
+     * applies for every item.
      */
     public function appliesTo(Order $order): bool
     {
         $starting = OrderStatus::getStartingStatus();
 
-        return $order->getPaid() && !$order->getCancelled() && !$order->getRefunded() && $starting
+        return !$order->getCancelled() && !$order->getRefunded() && $starting
             && $order->getStatusHandle() === $starting->getHandle()
             && $this->statusFor($order) !== null;
     }
@@ -127,7 +143,9 @@ class FulfilmentStatus
         if (!$this->appliesTo($order)) {
             return false;
         }
-        $this->recordStatus($order, $this->statusFor($order), t('Set automatically after payment: no item needs manual fulfilment.'));
+        $this->recordStatus($order, $this->statusFor($order), $order->getPaid()
+            ? t('Set automatically after payment: no item needs manual fulfilment.')
+            : t('Set automatically when the order was placed: no item needs manual fulfilment.'));
 
         return true;
     }
@@ -158,7 +176,7 @@ class FulfilmentStatus
     }
 
     /**
-     * IDs of existing orders apply() would change (for the one-off migration of older orders).
+     * IDs of existing orders apply() would change (for the one-off migration of older orders), paid or not.
      *
      * @return int[]
      */
@@ -171,7 +189,7 @@ class FulfilmentStatus
         $db = $this->em->getConnection();
         $ids = $db->fetchFirstColumn(
             'SELECT o.oID FROM CommunityStoreOrders o
-             WHERE o.oPaid IS NOT NULL AND o.oCancelled IS NULL AND o.oRefunded IS NULL
+             WHERE o.oCancelled IS NULL AND o.oRefunded IS NULL
                AND (SELECT h.oshStatus FROM CommunityStoreOrderStatusHistories h WHERE h.oID = o.oID ORDER BY h.oshDate DESC, h.oshID DESC LIMIT 1) = ?
              ORDER BY o.oID',
             [$starting->getHandle()]);
@@ -179,7 +197,7 @@ class FulfilmentStatus
         return array_values(array_filter(array_map('intval', $ids), function (int $oID) {
             $order = Order::getByID($oID);
 
-            return $order && $this->statusFor($order) !== null;
+            return $order && $this->appliesTo($order);
         }));
     }
 
